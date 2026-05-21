@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Location Tracker</title>
+    
+    <!-- Leaflet CSS (For the map styling) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-20vQCQBiWR0kwK7fP1Wl8+FaG3Ru0ge4F71t127v6o="
+     crossorigin=""/>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+        }
+
+        h1 {
+            margin-top: 20px;
+            color: #333;
+        }
+
+        #status {
+            margin: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* The map container must have a defined height */
+        #map {
+            height: 70vh; /* 70% of the screen height */
+            width: 90%;
+            margin: 20px;
+            border-radius: 10px;
+            border: 2px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📍 Location Tracker</h1>
+    <div id="status">Waiting for permission...</div>
+    <div id="map"></div>
+
+    <!-- Leaflet JS (For the map logic) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20vQCQBiWR0kwK7fP1Wl8+FaG3Ru0ge4F71t127v6o="
+     crossorigin=""></script>
+
+    <script>
+        // 1. Initialize the map (Start it centered on a dummy location)
+        var map = L.map('map').setView([0, 0], 2);
+
+        // 2. Add the map tiles (Using OpenStreetMap - Free)
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        // 3. Variable to hold the marker
+        var marker;
+
+        // 4. Function to handle successful location retrieval
+        function onLocationFound(position) {
+            var lat = position.coords.latitude;
+            var lng = position.coords.longitude;
+            var accuracy = position.coords.accuracy;
+
+            // Update status text
+            document.getElementById('status').innerText = 
+                `Your location: Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}`;
+
+            // Center map on user
+            map.setView([lat, lng], 15);
+
+            // Add a marker if it doesn't exist, or move it if it does
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng]).addTo(map)
+                .bindPopup("You are here").openPopup();
+            }
+            
+            // Optional: Draw a circle showing the accuracy area
+            // L.circle([lat, lng], { radius: accuracy }).addTo(map);
+        }
+
+        // 5. Function to handle errors
+        function onLocationError(error) {
+            alert("Error: " + error.message);
+            document.getElementById('status').innerText = "Error accessing location.";
+        }
+
+        // 6. Request Location
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(onLocationFound, onLocationError, {
+                enableHighAccuracy: true, // Try to get GPS accuracy
+                timeout: 5000,            // Wait 5 seconds max
+                maximumAge: 0            // Don't use cached location
+            });
+        } else {
+            alert("Geolocation is not supported by your browser.");
+        }
+    </script>
+</body>
+</html>
